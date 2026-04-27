@@ -41,6 +41,13 @@ class ColorSettings:
 
     OVERLAY_BACKGROUND = BLACK
 
+    BORDER_DEFAULT = WHITE
+    BORDER_KEY_ACTIVE = GOLD
+    BORDER_MAP_ACTIVE = GOLD
+    BORDER_MESSAGE_SUCCESS = LIME_GREEN
+    BORDER_MESSAGE_FAILURE = FIREBRICK
+    BORDER_REPELLED = MEDIUM_ORCHID
+
 class ScreenSettings:
     """Class to hold all the settings related to the screen."""
     WIDTH = 800
