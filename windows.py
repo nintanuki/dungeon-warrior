@@ -27,43 +27,36 @@ class MessageLog:
 
     def _build_highlight_terms(self) -> list[tuple[str, str]]:
         """Build ordered highlight terms for message-window text coloring."""
-        self.control_label_colors = {
-            "X": ColorSettings.MESSAGE_CONTROL_X,
-            "Y": ColorSettings.MESSAGE_CONTROL_Y,
-            "B": ColorSettings.MESSAGE_CONTROL_B,
-            "A": ColorSettings.MESSAGE_CONTROL_A,
-        }
+        # self.control_label_colors = {
+        #     "X": ColorSettings.MESSAGE_CONTROL_X,
+        #     "Y": ColorSettings.MESSAGE_CONTROL_Y,
+        #     "B": ColorSettings.MESSAGE_CONTROL_B,
+        #     "A": ColorSettings.MESSAGE_CONTROL_A,
+        # }
 
         term_colors = {
             "YOU WERE CAUGHT BY THE MONSTER": ColorSettings.TEXT_LOSS,
             "GAME SAVED": ColorSettings.TEXT_WIN,
-            "KEY": ColorSettings.BORDER_KEY_ACTIVE,
-            "REPELLENT": ColorSettings.REPELLED_TINT,
-            "RUBY": ColorSettings.TREASURE_RUBY,
-            "EMERALD": ColorSettings.TREASURE_EMERALD,
-            "SAPPHIRE": ColorSettings.TREASURE_SAPPHIRE,
             "GOLD COINS": ColorSettings.TEXT_GOLD,
             "GOLD": ColorSettings.TEXT_GOLD,
-            "DOORS": ColorSettings.MESSAGE_DOOR,
-            "DOOR": ColorSettings.MESSAGE_DOOR,
         }
 
-        for term, color in FontSettings.WORD_COLORS.items():
-            if term in {"MONSTER", "MONSTER REPELLENT", "X", "Y", "B", "A"}:
-                continue
-            term_colors.setdefault(term, color)
+        # for term, color in FontSettings.WORD_COLORS.items():
+        #     if term in {"MONSTER", "MONSTER REPELLENT", "X", "Y", "B", "A"}:
+        #         continue
+        #     term_colors.setdefault(term, color)
 
         return sorted(term_colors.items(), key=lambda item: len(item[0]), reverse=True)
 
-    def _default_color_for_message(self, text: str, fallback_color: str) -> str:
-        """Return default line color, with custom overrides for warning lines."""
-        warning_messages = {
-            "YOU HEAR A MONSTER NEARBY!",
-            "YOU'VE BEEN SPOTTED BY A MONSTER!",
-        }
-        if text.upper() in warning_messages:
-            return ColorSettings.TEXT_LOSS
-        return fallback_color
+    # def _default_color_for_message(self, text: str, fallback_color: str) -> str:
+    #     """Return default line color, with custom overrides for warning lines."""
+    #     warning_messages = {
+    #         "YOU HEAR A MONSTER NEARBY!",
+    #         "YOU'VE BEEN SPOTTED BY A MONSTER!",
+    #     }
+    #     if text.upper() in warning_messages:
+    #         return ColorSettings.TEXT_LOSS
+    #     return fallback_color
 
     def _is_word_char(self, char: str) -> bool:
         """Return whether a character should count as part of a word.
@@ -83,70 +76,70 @@ class MessageLog:
         after_ok = after_index >= len(text) or not self._is_word_char(text[after_index])
         return before_ok and after_ok
 
-    def _find_match_at(self, text: str, upper_text: str, index: int) -> tuple[str, str] | None:
-        """Find a highlight token that starts at a text index.
+    # def _find_match_at(self, text: str, upper_text: str, index: int) -> tuple[str, str] | None:
+    #     """Find a highlight token that starts at a text index.
 
-        Args:
-            text: Original mixed-case text.
-            upper_text: Uppercased version of the same text.
-            index: Candidate start index.
+    #     Args:
+    #         text: Original mixed-case text.
+    #         upper_text: Uppercased version of the same text.
+    #         index: Candidate start index.
 
-        Returns:
-            tuple[str, str] | None: Matched term and color, or None.
-        """
-        # Highlight controller labels only in prompt-leading form (for example "A - DIG...").
-        if index == 0 and len(text) >= 4 and text[1:4] == " - " and text[0].upper() in self.control_label_colors:
-            label = text[0]
-            return label, self.control_label_colors[label.upper()]
+    #     Returns:
+    #         tuple[str, str] | None: Matched term and color, or None.
+    #     """
+    #     # Highlight controller labels only in prompt-leading form (for example "A - DIG...").
+    #     if index == 0 and len(text) >= 4 and text[1:4] == " - " and text[0].upper() in self.control_label_colors:
+    #         label = text[0]
+    #         return label, self.control_label_colors[label.upper()]
 
-        for term, color in self.highlight_terms:
-            if upper_text.startswith(term, index) and self._has_word_boundaries(text, index, len(term)):
-                return term, color
-        return None
+    #     for term, color in self.highlight_terms:
+    #         if upper_text.startswith(term, index) and self._has_word_boundaries(text, index, len(term)):
+    #             return term, color
+    #     return None
 
-    def _split_colored_segments(self, text: str, default_color: str) -> list[tuple[str, str]]:
-        """Split text into render segments with per-term colors."""
-        if not text:
-            return []
+    # def _split_colored_segments(self, text: str, default_color: str) -> list[tuple[str, str]]:
+    #     """Split text into render segments with per-term colors."""
+    #     if not text:
+    #         return []
 
-        segments: list[tuple[str, str]] = []
-        upper_text = text.upper()
-        index = 0
+    #     segments: list[tuple[str, str]] = []
+    #     upper_text = text.upper()
+    #     index = 0
 
-        while index < len(text):
-            match = self._find_match_at(text, upper_text, index)
-            if match:
-                term, color = match
-                segments.append((text[index:index + len(term)], color))
-                index += len(term)
-                continue
+    #     while index < len(text):
+    #         match = self._find_match_at(text, upper_text, index)
+    #         if match:
+    #             term, color = match
+    #             segments.append((text[index:index + len(term)], color))
+    #             index += len(term)
+    #             continue
 
-            start = index
-            index += 1
-            while index < len(text):
-                if self._find_match_at(text, upper_text, index):
-                    break
-                index += 1
-            segments.append((text[start:index], default_color))
+    #         start = index
+    #         index += 1
+    #         while index < len(text):
+    #             if self._find_match_at(text, upper_text, index):
+    #                 break
+    #             index += 1
+    #         segments.append((text[start:index], default_color))
 
-        return segments
+    #     return segments
 
-    def _draw_colored_line(self, surface, text: str, x: int, y: int, default_color: str) -> None:
-        """Draw one line of text with inline segment coloring.
+    # def _draw_colored_line(self, surface, text: str, x: int, y: int, default_color: str) -> None:
+    #     """Draw one line of text with inline segment coloring.
 
-        Args:
-            surface: Target surface for drawing.
-            text: Text line to render.
-            x: Start x pixel position.
-            y: Baseline y pixel position.
-            default_color: Color used for non-highlighted text.
-        """
-        effective_default_color = self._default_color_for_message(text, default_color)
-        draw_x = x
-        for segment_text, segment_color in self._split_colored_segments(text, effective_default_color):
-            text_surface = self.font.render(segment_text, False, segment_color)
-            surface.blit(text_surface, (draw_x, y))
-            draw_x += text_surface.get_width()
+    #     Args:
+    #         surface: Target surface for drawing.
+    #         text: Text line to render.
+    #         x: Start x pixel position.
+    #         y: Baseline y pixel position.
+    #         default_color: Color used for non-highlighted text.
+    #     """
+    #     effective_default_color = self._default_color_for_message(text, default_color)
+    #     draw_x = x
+    #     for segment_text, segment_color in self._split_colored_segments(text, effective_default_color):
+    #         text_surface = self.font.render(segment_text, False, segment_color)
+    #         surface.blit(text_surface, (draw_x, y))
+    #         draw_x += text_surface.get_width()
 
     def add_message(self, text, type_speed=None):
         """
@@ -168,23 +161,23 @@ class MessageLog:
         self.current_type_speed = type_speed if type_speed is not None else self.type_speed
         self.is_typing = True
 
-    def draw(self, surface):
-        """Render current message history and active typewriter text.
+    # def draw(self, surface):
+    #     """Render current message history and active typewriter text.
 
-        Args:
-            surface: Target surface for the message window.
-        """
-        start_x = UISettings.LOG_X + WindowSettings.TEXT_PADDING
-        start_y = UISettings.LOG_Y + WindowSettings.TEXT_PADDING
+    #     Args:
+    #         surface: Target surface for the message window.
+    #     """
+    #     start_x = UISettings.LOG_X + WindowSettings.TEXT_PADDING
+    #     start_y = UISettings.LOG_Y + WindowSettings.TEXT_PADDING
 
-        for index, message in enumerate(self.messages):
-            y_pos = start_y + (index * WindowSettings.LINE_HEIGHT)
-            self._draw_colored_line(surface, message, start_x, y_pos, FontSettings.DEFAULT_COLOR)
+    #     for index, message in enumerate(self.messages):
+    #         y_pos = start_y + (index * WindowSettings.LINE_HEIGHT)
+    #         self._draw_colored_line(surface, message, start_x, y_pos, FontSettings.DEFAULT_COLOR)
 
-        if self.full_text:
-            # The in-progress line renders directly below history.
-            y_pos = start_y + (len(self.messages) * WindowSettings.LINE_HEIGHT)
-            self._draw_colored_line(surface, self.active_message, start_x, y_pos, FontSettings.LAST_MESSAGE_COLOR)
+    #     if self.full_text:
+    #         # The in-progress line renders directly below history.
+    #         y_pos = start_y + (len(self.messages) * WindowSettings.LINE_HEIGHT)
+    #         self._draw_colored_line(surface, self.active_message, start_x, y_pos, FontSettings.LAST_MESSAGE_COLOR)
 
     def update(self):
         """Increments the character count."""
@@ -319,54 +312,54 @@ class MapWindow:
 
                     remembered = self.game.map_memory.seen_tiles[grid_pos]
 
-                    if remembered == "#":
-                        color = ColorSettings.MINIMAP_WALL   # wall
-                    elif remembered == "o":
-                        color = ColorSettings.MINIMAP_DUG     # dug spot
-                    else:
-                        color = ColorSettings.MINIMAP_FLOOR      # explored dirt/floor
+                    # if remembered == "#":
+                    #     color = ColorSettings.MINIMAP_WALL   # wall
+                    # elif remembered == "o":
+                    #     color = ColorSettings.MINIMAP_DUG     # dug spot
+                    # else:
+                    #     color = ColorSettings.MINIMAP_FLOOR      # explored dirt/floor
 
-                    pygame.draw.rect(surface, color, rect)
+                    # pygame.draw.rect(surface, color, rect)
 
-                    if remembered == "o":
-                        # Mark dug tiles with a small X for readability.
-                        inset = 1
-                        pygame.draw.line(
-                            surface,
-                            ColorSettings.BLACK,
-                            (rect.left + inset, rect.top + inset),
-                            (rect.right - inset, rect.bottom - inset),
-                            1,
-                        )
-                        pygame.draw.line(
-                            surface,
-                            ColorSettings.BLACK,
-                            (rect.left + inset, rect.bottom - inset),
-                            (rect.right - inset, rect.top + inset),
-                            1,
-                        )
+                    # if remembered == "o":
+                    #     # Mark dug tiles with a small X for readability.
+                    #     inset = 1
+                    #     pygame.draw.line(
+                    #         surface,
+                    #         ColorSettings.BLACK,
+                    #         (rect.left + inset, rect.top + inset),
+                    #         (rect.right - inset, rect.bottom - inset),
+                    #         1,
+                    #     )
+                    #     pygame.draw.line(
+                    #         surface,
+                    #         ColorSettings.BLACK,
+                    #         (rect.left + inset, rect.bottom - inset),
+                    #         (rect.right - inset, rect.top + inset),
+                    #         1,
+                    #     )
 
-        # Draw last known door position.
-        if self.game.map_memory.last_seen_door_pos is not None:
-            d_col, d_row = self.game.map_memory.last_seen_door_pos
-            pygame.draw.rect(surface, ColorSettings.MINIMAP_DOOR,
-                (start_x + (d_col * mini_tile_size),
-                start_y + (d_row * mini_tile_size),
-                mini_tile_size - 1, mini_tile_size - 1)
-            )
+        # # Draw last known door position.
+        # if self.game.map_memory.last_seen_door_pos is not None:
+        #     d_col, d_row = self.game.map_memory.last_seen_door_pos
+        #     pygame.draw.rect(surface, ColorSettings.MINIMAP_DOOR,
+        #         (start_x + (d_col * mini_tile_size),
+        #         start_y + (d_row * mini_tile_size),
+        #         mini_tile_size - 1, mini_tile_size - 1)
+        #     )
 
-        # Draw remembered monster positions.
-        for m_col, m_row in self.game.map_memory.last_seen_monster_pos:
-            pygame.draw.rect(surface, ColorSettings.MINIMAP_MONSTER,
-                (start_x + (m_col * mini_tile_size),
-                start_y + (m_row * mini_tile_size),
-                mini_tile_size - 1, mini_tile_size - 1)
-            )
+        # # Draw remembered monster positions.
+        # for m_col, m_row in self.game.map_memory.last_seen_monster_pos:
+        #     pygame.draw.rect(surface, ColorSettings.MINIMAP_MONSTER,
+        #         (start_x + (m_col * mini_tile_size),
+        #         start_y + (m_row * mini_tile_size),
+        #         mini_tile_size - 1, mini_tile_size - 1)
+        #     )
 
-        # Draw player marker while lit, or always with magic map.
-        if self.game.map_memory.should_draw_player_on_minimap():
-            p_col, p_row = coords.screen_to_grid(self.game.player.position.x, self.game.player.position.y)
-            pygame.draw.rect(surface, ColorSettings.MINIMAP_PLAYER, 
-                             (start_x + (p_col * mini_tile_size), 
-                              start_y + (p_row * mini_tile_size), 
-                              mini_tile_size - 1, mini_tile_size - 1))
+        # # Draw player marker while lit, or always with magic map.
+        # if self.game.map_memory.should_draw_player_on_minimap():
+        #     p_col, p_row = coords.screen_to_grid(self.game.player.position.x, self.game.player.position.y)
+        #     pygame.draw.rect(surface, ColorSettings.MINIMAP_PLAYER, 
+        #                      (start_x + (p_col * mini_tile_size), 
+        #                       start_y + (p_row * mini_tile_size), 
+        #                       mini_tile_size - 1, mini_tile_size - 1))

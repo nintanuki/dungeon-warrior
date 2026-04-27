@@ -108,6 +108,46 @@ class UISettings:
     MUTE_RIGHT_X = ACTION_WINDOW_X + ACTION_WINDOW_WIDTH
     MUTE_Y = SCORE_Y
 
+class GameSettings:
+    """Global gameplay flow constants and persistence limits."""
+
+    LEVEL_TRANSITION_MS = 2000
+    LEADERBOARD_FILE = 'leaderboard.txt'
+    LEADERBOARD_LIMIT = 10
+
+    # Save system: ten slots, JSON files under saves/. SAVE_VERSION exists so
+    # SaveManager can reject or migrate older save files if the schema ever
+    # changes incompatibly.
+    SAVES_DIR = 'saves'
+    SAVE_VERSION = 1
+    MAX_SAVE_SLOTS = 10
+    MAX_PLAYER_NAME_LENGTH = 8
+    GAME_OVER_CONTINUE_DELAY_MS = 650
+    GAME_OVER_PROMPT_FADE_MS = 750
+    DOOR_UNLOCK_MESSAGE_TYPE_SPEED = 0.12
+
+    TREASURE_CONVERSION_DISPLAY_DELAY_MS = 2000
+    TREASURE_CONVERSION_LINE_REVEAL_INTERVAL_MS = 520
+    TREASURE_CONVERSION_TOTAL_REVEAL_DELAY_MS = 450
+    TREASURE_CONVERSION_PROMPT_FADE_MS = 650
+    TREASURE_CONVERSION_POST_MESSAGE_DELAY_MS = 450
+
+    SHOP_DISPLAY_DELAY_MS = 200
+    STATUS_EFFECT_TURN_BUFFER = 1
+
+class WindowSettings:
+    """Message window behavior and text layout settings."""
+
+    MAX_MESSAGES = 5
+    LINE_HEIGHT = 22
+    TEXT_PADDING = 16
+    WELCOME_MESSAGE = [
+        "IT'S PITCH BLACK",
+        "YOU CAN'T SEE A THING",
+        "MAYBE YOU SHOULD LIGHT A TORCH?",
+        "(B BUTTON ON CONTROLLER / F ON KEYBOARD)"]
+    TYPING_SPEED = 0.25 # Characters advanced per frame in typewriter animation.
+
 class InputSettings:
     """Controller button and axis mappings used by gameplay and menus.
 
@@ -168,3 +208,9 @@ class AssetPaths:
 
     # CRT Effect
     TV = os.path.join(GRAPHICS_DIR, 'tv.png')
+
+class DebugSettings:
+    """Settings related to debugging features."""
+    GRID = True # Draw tile outlines for visual debugging.
+    MUTE = False # Force mute all sound output during testing.
+    USE_TEST_INITIAL_INVENTORY = True # Start runs with ItemSettings.TEST_INITIAL_INVENTORY when enabled.
