@@ -37,6 +37,14 @@ class DebugPlayer:
         self.game = game
         self.size = GridSettings.TILE_SIZE
 
+        # Collision hitbox is smaller than the visual sprite so the player
+        # can squeeze through 1-tile-wide openings without pixel-perfect
+        # alignment. Visual drawing still uses self.size; collision and
+        # edge-crossing checks use the inset hitbox.
+        inset = DebugPlayerSettings.HITBOX_INSET
+        self.hitbox_offset = inset
+        self.hitbox_size = self.size - (2 * inset)
+
         # Float position so sub-pixel velocities accumulate smoothly even
         # though we render at integer coordinates.
         center_x = UISettings.ACTION_WINDOW_X + (UISettings.ACTION_WINDOW_WIDTH // 2)
@@ -101,17 +109,19 @@ class DebugPlayer:
         non-wall by World.is_wall so the player can leave the action window
         through openings.
         """
-        size = self.size
         tile_size = GridSettings.TILE_SIZE
         aw_left = UISettings.ACTION_WINDOW_X
         aw_top = UISettings.ACTION_WINDOW_Y
 
-        # Pixel-perfect rect: left/top inclusive, right/bottom exclusive
-        # (subtract 1 before the floor-divide to convert to inclusive cell range).
-        left_col = int((x - aw_left) // tile_size)
-        right_col = int((x + size - 1 - aw_left) // tile_size)
-        top_row = int((y - aw_top) // tile_size)
-        bottom_row = int((y + size - 1 - aw_top) // tile_size)
+        # Convert visual top-left to hitbox top-left/right/bottom for the
+        # inclusive cell range the hitbox covers.
+        hx = x + self.hitbox_offset
+        hy = y + self.hitbox_offset
+        hsize = self.hitbox_size
+        left_col = int((hx - aw_left) // tile_size)
+        right_col = int((hx + hsize - 1 - aw_left) // tile_size)
+        top_row = int((hy - aw_top) // tile_size)
+        bottom_row = int((hy + hsize - 1 - aw_top) // tile_size)
 
         world = self.game.world
         for row in range(top_row, bottom_row + 1):
@@ -131,15 +141,23 @@ class DebugPlayer:
         Trigger fires on first overlap of any edge -- i.e., as soon as any
         part of the rect crosses the boundary line.
         """
+        # Use the hitbox (not the visual rect) so the trigger lines up with
+        # what collision considers "the player." The visual sprite slips a
+        # few pixels past the action window edge before the swap fires,
+        # which feels right when openings are tile-sized.
+        hx = self.x + self.hitbox_offset
+        hy = self.y + self.hitbox_offset
+        hsize = self.hitbox_size
+
         dx_cells = 0
         dy_cells = 0
-        if self.x + self.size > self._aw_right:
+        if hx + hsize > self._aw_right:
             dx_cells = 1
-        elif self.x < self._aw_left:
+        elif hx < self._aw_left:
             dx_cells = -1
-        if self.y + self.size > self._aw_bottom:
+        if hy + hsize > self._aw_bottom:
             dy_cells = 1
-        elif self.y < self._aw_top:
+        elif hy < self._aw_top:
             dy_cells = -1
         return dx_cells, dy_cells
 

@@ -101,6 +101,22 @@ class RenderManager:
                 else:
                     self.screen.blit(self.scaled_floor_tile, (x, y))
 
+    def draw_cell_label(self):
+        """Render the active cell's name at the top of the map window.
+
+        Useful while testing cell transitions — flashes obvious feedback
+        when the world swaps under your feet. The minimap itself will
+        eventually live in this same window and replace this placeholder.
+        """
+        font = pygame.font.Font(FontSettings.FONT, FontSettings.HUD_SIZE)
+        label = f"CELL: {self.game.world.current_cell_name}"
+        surf = font.render(label, False, ColorSettings.TEXT_TITLE)
+        rect = surf.get_rect(center=(
+            UISettings.MAP_X + (UISettings.MAP_WIDTH // 2),
+            UISettings.MAP_Y + 18,
+        ))
+        self.screen.blit(surf, rect)
+
     # -------------------------
     # HUD
     # -------------------------

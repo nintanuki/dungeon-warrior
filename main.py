@@ -131,6 +131,9 @@ class GameManager:
         if DebugSettings.SHOW_UI_FRAMES:
             self.render_manager.draw_debug_ui_frames()
 
+        if DebugSettings.SHOW_CELL_LABEL:
+            self.render_manager.draw_cell_label()
+
         if DebugSettings.SHOW_DEBUG_PLAYER:
             self.player.draw(self.screen)
 

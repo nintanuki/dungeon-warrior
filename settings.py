@@ -244,12 +244,11 @@ class DebugSettings:
     USE_TEST_INITIAL_INVENTORY = True # Start runs with ItemSettings.TEST_INITIAL_INVENTORY when enabled.
     SHOW_UI_FRAMES = True # Render the four UI window borders (toggle with F1).
     SHOW_DEBUG_PLAYER = True # Render the red placeholder player and accept its input.
+    SHOW_CELL_LABEL = True # Print the active cell name inside the map window.
 
 class DebugPlayerSettings:
     """Tunable values for the temporary red-square player used while wiring UI."""
     SPEED = 4.0 # Pixels per frame at full stick deflection / held key.
     STICK_DEADZONE = 0.2 # Ignore left-stick noise inside this radius.
-    COLOR = ColorSettings.RED # Fill color for the placeholder player sprite.or the temporary red-square player used while wiring UI."""
-    SPEED = 4.0 # Pixels per frame at full stick deflection / held key.
-    STICK_DEADZONE = 0.2 # Ignore left-stick noise inside this radius.
     COLOR = ColorSettings.RED # Fill color for the placeholder player sprite.
+    HITBOX_INSET = 6 # Per-side pixel slack: hitbox is TILE_SIZE - 2*INSET square.
