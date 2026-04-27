@@ -18,19 +18,21 @@ from settings import (
 
 
 class DebugPlayer:
-    """Red-square placeholder player constrained to the action window.
+    """Red-square placeholder player constrained to the active cell.
 
     Reads the keyboard (WASD / arrow keys) and the left analog stick on every
     connected controller, normalizes the resulting movement vector so diagonals
-    are not faster than orthogonal motion, and clamps the resulting rect to the
-    action window's interior.
+    are not faster than orthogonal motion, applies axis-separated AABB
+    collision against the cell's wall tiles, and triggers a cell transition
+    when the rect crosses the action window edge.
     """
 
     def __init__(self, game) -> None:
         """Spawn the player centered in the action window.
 
         Args:
-            game: Active GameManager. Used to reach connected_joysticks.
+            game: Active GameManager. Used to reach connected_joysticks
+                and the active world state.
         """
         self.game = game
         self.size = GridSettings.TILE_SIZE
@@ -42,11 +44,14 @@ class DebugPlayer:
         self.x = float(center_x - (self.size // 2))
         self.y = float(center_y - (self.size // 2))
 
-        # Action-window-interior bounds, precomputed once.
-        self._min_x = float(UISettings.ACTION_WINDOW_X)
-        self._min_y = float(UISettings.ACTION_WINDOW_Y)
-        self._max_x = float(UISettings.ACTION_WINDOW_X + UISettings.ACTION_WINDOW_WIDTH - self.size)
-        self._max_y = float(UISettings.ACTION_WINDOW_Y + UISettings.ACTION_WINDOW_HEIGHT - self.size)
+        # Action-window edges (the outer rectangle the player must stay
+        # inside of, except at openings where they trigger a cell swap).
+        self._aw_left = float(UISettings.ACTION_WINDOW_X)
+        self._aw_top = float(UISettings.ACTION_WINDOW_Y)
+        self._aw_right = float(UISettings.ACTION_WINDOW_X + UISettings.ACTION_WINDOW_WIDTH)
+        self._aw_bottom = float(UISettings.ACTION_WINDOW_Y + UISettings.ACTION_WINDOW_HEIGHT)
+        self._max_x = self._aw_right - self.size
+        self._max_y = self._aw_bottom - self.size
 
     # -------------------------
     # INPUT
@@ -86,6 +91,81 @@ class DebugPlayer:
         return dx, dy
 
     # -------------------------
+    # COLLISION
+    # -------------------------
+
+    def _rect_overlaps_wall(self, x: float, y: float) -> bool:
+        """Return True if the AABB at (x, y, size, size) overlaps any wall tile.
+
+        Only the active cell's grid is queried; out-of-bounds is treated as
+        non-wall by World.is_wall so the player can leave the action window
+        through openings.
+        """
+        size = self.size
+        tile_size = GridSettings.TILE_SIZE
+        aw_left = UISettings.ACTION_WINDOW_X
+        aw_top = UISettings.ACTION_WINDOW_Y
+
+        # Pixel-perfect rect: left/top inclusive, right/bottom exclusive
+        # (subtract 1 before the floor-divide to convert to inclusive cell range).
+        left_col = int((x - aw_left) // tile_size)
+        right_col = int((x + size - 1 - aw_left) // tile_size)
+        top_row = int((y - aw_top) // tile_size)
+        bottom_row = int((y + size - 1 - aw_top) // tile_size)
+
+        world = self.game.world
+        for row in range(top_row, bottom_row + 1):
+            for col in range(left_col, right_col + 1):
+                if world.is_wall(col, row):
+                    return True
+        return False
+
+    # -------------------------
+    # EDGE CROSSING
+    # -------------------------
+
+    def _cell_step_for_current_position(self) -> tuple[int, int]:
+        """If the rect has crossed the action window border, return the (dx, dy) cell offset.
+
+        Returns (0, 0) when the player is still inside the action window.
+        Trigger fires on first overlap of any edge -- i.e., as soon as any
+        part of the rect crosses the boundary line.
+        """
+        dx_cells = 0
+        dy_cells = 0
+        if self.x + self.size > self._aw_right:
+            dx_cells = 1
+        elif self.x < self._aw_left:
+            dx_cells = -1
+        if self.y + self.size > self._aw_bottom:
+            dy_cells = 1
+        elif self.y < self._aw_top:
+            dy_cells = -1
+        return dx_cells, dy_cells
+
+    def _on_cell_swap(self, dx_cells: int, dy_cells: int) -> None:
+        """Place the player flush against the entry edge of the new cell."""
+        if dx_cells == 1:
+            self.x = self._aw_left
+        elif dx_cells == -1:
+            self.x = self._max_x
+        if dy_cells == 1:
+            self.y = self._aw_top
+        elif dy_cells == -1:
+            self.y = self._max_y
+
+    def _clamp_to_action_window(self) -> None:
+        """Pull the player back inside when no neighbor cell exists."""
+        if self.x < self._aw_left:
+            self.x = self._aw_left
+        elif self.x > self._max_x:
+            self.x = self._max_x
+        if self.y < self._aw_top:
+            self.y = self._aw_top
+        elif self.y > self._max_y:
+            self.y = self._max_y
+
+    # -------------------------
     # UPDATE / DRAW
     # -------------------------
 
@@ -96,8 +176,6 @@ class DebugPlayer:
         dx = kb_dx + js_dx
         dy = kb_dy + js_dy
 
-        # Clamp magnitude to <= 1 so combined inputs cannot exceed full speed
-        # and so diagonal motion is not sqrt(2) times faster than cardinal.
         magnitude_squared = (dx * dx) + (dy * dy)
         if magnitude_squared > 1.0:
             magnitude = magnitude_squared ** 0.5
@@ -105,18 +183,28 @@ class DebugPlayer:
             dy /= magnitude
 
         speed = DebugPlayerSettings.SPEED
-        self.x += dx * speed
-        self.y += dy * speed
 
-        # Clamp against action window edges.
-        if self.x < self._min_x:
-            self.x = self._min_x
-        elif self.x > self._max_x:
-            self.x = self._max_x
-        if self.y < self._min_y:
-            self.y = self._min_y
-        elif self.y > self._max_y:
-            self.y = self._max_y
+        # Axis-separated movement so a diagonal that grazes a wall on one
+        # axis still lets the player slide along the wall on the other.
+        proposed_x = self.x + dx * speed
+        if not self._rect_overlaps_wall(proposed_x, self.y):
+            self.x = proposed_x
+
+        proposed_y = self.y + dy * speed
+        if not self._rect_overlaps_wall(self.x, proposed_y):
+            self.y = proposed_y
+
+        # Cell transitions: if the rect crossed the window edge, ask the
+        # world to swap; on success we move to the matching entry side,
+        # on failure (no neighbor) we clamp back inside.
+        dx_cells, dy_cells = self._cell_step_for_current_position()
+        if dx_cells == 0 and dy_cells == 0:
+            return
+
+        if self.game.world.step_to_neighbor(dx_cells, dy_cells):
+            self._on_cell_swap(dx_cells, dy_cells)
+        else:
+            self._clamp_to_action_window()
 
     def draw(self, surface) -> None:
         """Render the placeholder red square at the current position."""

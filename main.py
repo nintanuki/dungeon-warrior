@@ -5,6 +5,7 @@ from crt import CRT
 from render import RenderManager
 from settings import *
 from sprites import DebugPlayer
+from world import World
 
 class GameManager:
     def __init__(self, start_fullscreen: bool = False):
@@ -18,10 +19,10 @@ class GameManager:
         self.setup_controllers()
 
         # -------- Subsystems --------
-        # The render manager is intentionally created on a partially-populated
-        # GameManager. While only debug frames are drawn it touches no state
-        # outside settings. Same idea for DebugPlayer: a placeholder until the
-        # real player class is ready.
+        # World owns the active cell, so it must exist before the player
+        # (which queries world.is_wall during collision) and before the
+        # render manager (which reads world.current_grid in draw_world).
+        self.world = World()
         self.render_manager = RenderManager(self)
         self.player = DebugPlayer(self)
 
@@ -123,6 +124,9 @@ class GameManager:
     def _render_frame(self) -> None:
         """Compose one frame: world, HUD panels, modal overlays, then CRT."""
         self.screen.fill(ColorSettings.SCREEN_BACKGROUND)
+
+        # World tiles paint first so borders and the player draw on top.
+        self.render_manager.draw_world()
 
         if DebugSettings.SHOW_UI_FRAMES:
             self.render_manager.draw_debug_ui_frames()

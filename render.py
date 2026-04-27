@@ -17,6 +17,17 @@ class RenderManager:
         self.game = game
         self.screen = game.screen
 
+        # World tile surfaces. Loaded once and cached at TILE_SIZE so
+        # draw_world is a hot loop of plain blits.
+        wall_surf = pygame.image.load(AssetPaths.WALL_TILE).convert_alpha()
+        floor_surf = pygame.image.load(AssetPaths.FLOOR_TILE).convert_alpha()
+        self.scaled_wall_tile = pygame.transform.scale(
+            wall_surf, (GridSettings.TILE_SIZE, GridSettings.TILE_SIZE)
+        )
+        self.scaled_floor_tile = pygame.transform.scale(
+            floor_surf, (GridSettings.TILE_SIZE, GridSettings.TILE_SIZE)
+        )
+
         title_sprite_size = GridSettings.TILE_SIZE * 2
 
     # -------------------------
@@ -72,6 +83,23 @@ class RenderManager:
 
     def draw_grid_background(self):
         pass
+
+    def draw_world(self):
+        """Blit the active cell's tile grid into the action window.
+
+        Reads the active cell straight off game.world so the renderer has
+        no opinion about which cell is loaded — it just paints whatever
+        World currently exposes as current_grid.
+        """
+        grid = self.game.world.current_grid
+        for row in range(UISettings.ROWS):
+            row_cells = grid[row]
+            for col in range(UISettings.COLS):
+                x, y = coords.grid_to_screen(col, row)
+                if row_cells[col] == 'x':
+                    self.screen.blit(self.scaled_wall_tile, (x, y))
+                else:
+                    self.screen.blit(self.scaled_floor_tile, (x, y))
 
     # -------------------------
     # HUD

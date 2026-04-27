@@ -216,6 +216,11 @@ class AssetPaths:
     # CRT Effect
     TV = os.path.join(GRAPHICS_DIR, 'tv.png')
 
+    # World tiles (placeholder set used while world rendering is being wired up).
+    # tile_0014.png is the brick wall, tile_0000.png is plain dirt floor.
+    WALL_TILE = os.path.join(GRAPHICS_DIR, 'tile_0014.png')
+    FLOOR_TILE = os.path.join(GRAPHICS_DIR, 'tile_0000.png')
+
         # Audio
     SOUND_DIR = os.path.join(BASE_DIR, 'sound')
     MOVE_SOUND = os.path.join(SOUND_DIR, 'sfx_movement_footstepsloop4_slow.ogg')
@@ -242,6 +247,9 @@ class DebugSettings:
 
 class DebugPlayerSettings:
     """Tunable values for the temporary red-square player used while wiring UI."""
+    SPEED = 4.0 # Pixels per frame at full stick deflection / held key.
+    STICK_DEADZONE = 0.2 # Ignore left-stick noise inside this radius.
+    COLOR = ColorSettings.RED # Fill color for the placeholder player sprite.or the temporary red-square player used while wiring UI."""
     SPEED = 4.0 # Pixels per frame at full stick deflection / held key.
     STICK_DEADZONE = 0.2 # Ignore left-stick noise inside this radius.
     COLOR = ColorSettings.RED # Fill color for the placeholder player sprite.
