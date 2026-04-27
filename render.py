@@ -77,6 +77,54 @@ class RenderManager:
     # HUD
     # -------------------------
 
+    def draw_debug_ui_frames(self):
+        """Draw plain borders + labels for the four UI windows.
+
+        Lightweight stand-in for draw_ui_frames() while gameplay state
+        (player, dungeon, score, in_shop_phase, ...) is still being wired up.
+        Intentionally has zero dependencies on game state so it can run on a
+        bare GameManager.
+        """
+        frames = (
+            ("ACTION", pygame.Rect(
+                UISettings.ACTION_WINDOW_X,
+                UISettings.ACTION_WINDOW_Y,
+                UISettings.ACTION_WINDOW_WIDTH,
+                UISettings.ACTION_WINDOW_HEIGHT,
+            )),
+            ("INVENTORY", pygame.Rect(
+                UISettings.SIDEBAR_X,
+                UISettings.SIDEBAR_Y,
+                UISettings.SIDEBAR_WIDTH,
+                UISettings.SIDEBAR_HEIGHT,
+            )),
+            ("MESSAGE LOG", pygame.Rect(
+                UISettings.LOG_X,
+                UISettings.LOG_Y,
+                UISettings.LOG_WIDTH,
+                UISettings.LOG_HEIGHT,
+            )),
+            ("MAP", pygame.Rect(
+                UISettings.MAP_X,
+                UISettings.MAP_Y,
+                UISettings.MAP_WIDTH,
+                UISettings.MAP_HEIGHT,
+            )),
+        )
+
+        label_font = pygame.font.Font(FontSettings.FONT, FontSettings.HUD_SIZE)
+
+        for label, rect in frames:
+            pygame.draw.rect(
+                self.screen,
+                ColorSettings.BORDER_DEFAULT,
+                rect,
+                2,
+                UISettings.BORDER_RADIUS,
+            )
+            label_surf = label_font.render(label, False, ColorSettings.TEXT_DEFAULT)
+            self.screen.blit(label_surf, (rect.x + 8, rect.y + 6))
+
     def draw_ui_frames(self):
         """Draw borders around all UI sections."""
         action_window_rect = pygame.Rect(

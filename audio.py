@@ -38,43 +38,43 @@ class AudioManager:
             for name, channel_id in self.CHANNEL_IDS.items()
         }
 
-        def _load_sound(self, path: str) -> pygame.mixer.Sound:
-            """Load one sound effect from disk.
+    def _load_sound(self, path: str) -> pygame.mixer.Sound:
+        """Load one sound effect from disk.
 
-            Args:
-                path: File path to the sound asset.
+        Args:
+            path: File path to the sound asset.
 
-            Returns:
-                pygame.mixer.Sound: Loaded sound object.
-            """
-            return pygame.mixer.Sound(path)
+        Returns:
+            pygame.mixer.Sound: Loaded sound object.
+        """
+        return pygame.mixer.Sound(path)
 
-        def play_random_bgm(self):
-            """Selects a random track (avoiding the last played) and starts looping it."""
-            if AudioSettings.MUTE or AudioSettings.MUTE_MUSIC:
-                return
+    def play_random_bgm(self):
+        """Selects a random track (avoiding the last played) and starts looping it."""
+        if AudioSettings.MUTE or AudioSettings.MUTE_MUSIC:
+            return
 
-            if not AssetPaths.MUSIC_TRACKS:
-                print("Warning: No music tracks found in AssetPaths.MUSIC_TRACKS")
-                return
+        if not AssetPaths.MUSIC_TRACKS:
+            print("Warning: No music tracks found in AssetPaths.MUSIC_TRACKS")
+            return
 
-            # Exclude the last played track so the same song never repeats back-to-back.
-            available = [t for t in AssetPaths.NORMAL_MUSIC_TRACKS if t != self._last_bgm_track]
-            if not available:
-                available = AssetPaths.MUSIC_TRACKS
-            track = random.choice(available)
-            self._last_bgm_track = track
+        # Exclude the last played track so the same song never repeats back-to-back.
+        available = [t for t in AssetPaths.NORMAL_MUSIC_TRACKS if t != self._last_bgm_track]
+        if not available:
+            available = AssetPaths.MUSIC_TRACKS
+        track = random.choice(available)
+        self._last_bgm_track = track
 
-            try:
-                pygame.mixer.music.load(track)
-                pygame.mixer.music.set_volume(AudioSettings.MUSIC_VOLUME)
-                # Use loops=-1 for indefinite looping.
-                pygame.mixer.music.play(loops=-1)
-            except pygame.error as e:
-                # Gracefully handle unsupported or missing audio assets.
-                print(f"Could not load music track {track}: {e}")
+        try:
+            pygame.mixer.music.load(track)
+            pygame.mixer.music.set_volume(AudioSettings.MUSIC_VOLUME)
+            # Use loops=-1 for indefinite looping.
+            pygame.mixer.music.play(loops=-1)
+        except pygame.error as e:
+            # Gracefully handle unsupported or missing audio assets.
+            print(f"Could not load music track {track}: {e}")
 
-        def play_chase_music(self) -> None:
+    def play_chase_music(self) -> None:
         """Switch to battle music while a monster is chasing."""
         if AudioSettings.MUTE or AudioSettings.MUTE_MUSIC:
             return

@@ -2,7 +2,9 @@ import pygame
 import sys
 
 from crt import CRT
+from render import RenderManager
 from settings import *
+from sprites import DebugPlayer
 
 class GameManager:
     def __init__(self, start_fullscreen: bool = False):
@@ -14,6 +16,14 @@ class GameManager:
         self.clock = pygame.time.Clock()
 
         self.setup_controllers()
+
+        # -------- Subsystems --------
+        # The render manager is intentionally created on a partially-populated
+        # GameManager. While only debug frames are drawn it touches no state
+        # outside settings. Same idea for DebugPlayer: a placeholder until the
+        # real player class is ready.
+        self.render_manager = RenderManager(self)
+        self.player = DebugPlayer(self)
 
         # -------- Post-processing --------
         self.crt = CRT(self.screen)
@@ -87,6 +97,12 @@ class GameManager:
         # other handlers still see the press.
         if event.key == pygame.K_F11:
             pygame.display.toggle_fullscreen()
+        elif event.key == pygame.K_F1:
+            # Toggle the temporary debug UI frames at runtime.
+            DebugSettings.SHOW_UI_FRAMES = not DebugSettings.SHOW_UI_FRAMES
+        elif event.key == pygame.K_F2:
+            # Hide / show the placeholder red-square player.
+            DebugSettings.SHOW_DEBUG_PLAYER = not DebugSettings.SHOW_DEBUG_PLAYER
 
     def _handle_joybuttondown(self, event) -> None:
         """Route one controller button press."""
@@ -99,9 +115,20 @@ class GameManager:
         if event.button == InputSettings.JOY_BUTTON_BACK:
             pygame.display.toggle_fullscreen()
 
+    def _update(self) -> None:
+        """Advance per-frame simulation state (input-driven entities, etc.)."""
+        if DebugSettings.SHOW_DEBUG_PLAYER:
+            self.player.update()
+
     def _render_frame(self) -> None:
         """Compose one frame: world, HUD panels, modal overlays, then CRT."""
         self.screen.fill(ColorSettings.SCREEN_BACKGROUND)
+
+        if DebugSettings.SHOW_UI_FRAMES:
+            self.render_manager.draw_debug_ui_frames()
+
+        if DebugSettings.SHOW_DEBUG_PLAYER:
+            self.player.draw(self.screen)
 
         # Apply CRT pass after world/UI rendering.
         self.crt.draw()
@@ -112,6 +139,7 @@ class GameManager:
             if self.quit_combo_pressed():
                 self.close_game()
             self._process_events()
+            self._update()
             self._render_frame()
             pygame.display.flip()
             self.clock.tick(ScreenSettings.FPS)

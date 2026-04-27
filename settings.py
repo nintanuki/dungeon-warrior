@@ -216,8 +216,32 @@ class AssetPaths:
     # CRT Effect
     TV = os.path.join(GRAPHICS_DIR, 'tv.png')
 
+        # Audio
+    SOUND_DIR = os.path.join(BASE_DIR, 'sound')
+    MOVE_SOUND = os.path.join(SOUND_DIR, 'sfx_movement_footstepsloop4_slow.ogg')
+    BOUNDARY_SOUND = os.path.join(SOUND_DIR, 'wall_bump_sound_effect.ogg')
+    COIN_SOUND = os.path.join(SOUND_DIR, 'sfx_coin_cluster3.ogg')
+    MENU_MOVE_SOUND = os.path.join(SOUND_DIR, 'sfx_menu_move2.ogg')
+    MENU_SELECT_SOUND = os.path.join(SOUND_DIR, 'sfx_menu_select3.ogg')
+
+    # Music
+    MUSIC_DIR = os.path.join(BASE_DIR, 'music')
+    NORMAL_MUSIC_TRACKS = [
+        os.path.join(MUSIC_DIR, 'Goblins_Den_(Regular).ogg'),
+    ]
+    CHASE_MUSIC = os.path.join(MUSIC_DIR, 'Goblins_Dance_(Battle).ogg')
+    MUSIC_TRACKS = NORMAL_MUSIC_TRACKS
+
 class DebugSettings:
     """Settings related to debugging features."""
     GRID = True # Draw tile outlines for visual debugging.
     MUTE = False # Force mute all sound output during testing.
     USE_TEST_INITIAL_INVENTORY = True # Start runs with ItemSettings.TEST_INITIAL_INVENTORY when enabled.
+    SHOW_UI_FRAMES = True # Render the four UI window borders (toggle with F1).
+    SHOW_DEBUG_PLAYER = True # Render the red placeholder player and accept its input.
+
+class DebugPlayerSettings:
+    """Tunable values for the temporary red-square player used while wiring UI."""
+    SPEED = 4.0 # Pixels per frame at full stick deflection / held key.
+    STICK_DEADZONE = 0.2 # Ignore left-stick noise inside this radius.
+    COLOR = ColorSettings.RED # Fill color for the placeholder player sprite.
