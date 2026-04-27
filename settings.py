@@ -51,6 +51,63 @@ class ScreenSettings:
     CRT_SCANLINE_HEIGHT = 3
     TITLE = "Dungeon Warrior"
 
+class GridSettings:
+    """Grid and tile scaling values used for map layout and sprite snapping."""
+
+    RAW_TILE_SIZE = 16 # Source tile size in pixels.
+    SCALE_FACTOR = 2 # Render scale multiplier applied to source tiles.
+    TILE_SIZE = RAW_TILE_SIZE * SCALE_FACTOR # Effective in-game tile size.
+
+class UISettings:
+    """Layout coordinates and dimensions for game windows and HUD elements."""
+
+    LEFT_MARGIN = 64
+    TOP_MARGIN = 56
+    GAP = GridSettings.TILE_SIZE
+
+    BORDER_COLOR = ColorSettings.BORDER_DEFAULT
+    BORDER_RADIUS = 5
+    DOOR_UNLOCK_BORDER_FLASH_MS = 2500
+
+    SIDEBAR_WIDTH = 200
+    BOTTOM_LOG_HEIGHT = 150
+
+    COLS = 14
+    ROWS = 10
+    ACTION_WINDOW_WIDTH = COLS * GridSettings.TILE_SIZE
+    ACTION_WINDOW_HEIGHT = ROWS * GridSettings.TILE_SIZE
+
+    ACTION_WINDOW_X = LEFT_MARGIN
+    ACTION_WINDOW_Y = TOP_MARGIN
+
+    SIDEBAR_X = ACTION_WINDOW_X + ACTION_WINDOW_WIDTH + GAP
+    SIDEBAR_Y = TOP_MARGIN
+    SIDEBAR_HEIGHT = ACTION_WINDOW_HEIGHT
+
+    LOG_X = LEFT_MARGIN
+    LOG_Y = ACTION_WINDOW_Y + ACTION_WINDOW_HEIGHT + GAP
+    LOG_WIDTH = ACTION_WINDOW_WIDTH
+    LOG_HEIGHT = BOTTOM_LOG_HEIGHT
+
+    MAP_X = SIDEBAR_X
+    MAP_Y = LOG_Y
+    MAP_WIDTH = SIDEBAR_WIDTH
+    MAP_HEIGHT = BOTTOM_LOG_HEIGHT
+    MINIMAP_PADDING = 10
+
+    SCORE_X = 72
+    SCORE_Y = 20
+    CURRENT_SCORE_X = SIDEBAR_X + 16
+    CURRENT_SCORE_Y = SCORE_Y
+    LEVEL_X = LEFT_MARGIN
+    LEVEL_Y = ScreenSettings.HEIGHT - 34
+    DUNGEON_NAME_Y = LEVEL_Y + 15
+
+    # AUDIO MUTED indicator anchored to the top-right of the action window,
+    # opposite the HIGH SCORE label. Used as a topright anchor when blitting.
+    MUTE_RIGHT_X = ACTION_WINDOW_X + ACTION_WINDOW_WIDTH
+    MUTE_Y = SCORE_Y
+
 class InputSettings:
     """Controller button and axis mappings used by gameplay and menus.
 
@@ -74,6 +131,26 @@ class InputSettings:
     JOY_AXIS_L2 = 4
     JOY_AXIS_R2 = 5
     JOY_TRIGGER_THRESHOLD = 0.5
+
+class FontSettings:
+    """Font files, sizes, and text-color mappings for UI rendering."""
+
+    FONT = 'font/Pixeled.ttf'
+    MESSAGE_SIZE = 8
+    SCORE_SIZE = 12
+    HUD_SIZE = 10
+    ENDGAME_SIZE = 32
+    DEFAULT_COLOR = ColorSettings.TEXT_DEFAULT
+    LAST_MESSAGE_COLOR = ColorSettings.TEXT_ACTIVE_MESSAGE
+
+    # WORD_COLORS = {
+    #     "RUBY": ColorSettings.TREASURE_RUBY,
+    #     "SAPPHIRE": ColorSettings.BLUE,
+    #     "EMERALD": ColorSettings.TREASURE_EMERALD,
+    #     "KEY": ColorSettings.YELLOW,
+    #     "MONSTER": ColorSettings.PURPLE,
+    #     "MONSTER REPELLENT": ColorSettings.PURPLE
+    # }
 
 class AudioSettings:
     """Global audio toggles and mixer-level defaults."""
